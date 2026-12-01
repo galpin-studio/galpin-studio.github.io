@@ -62,12 +62,33 @@ button { font-family: inherit; color: inherit; background: none; border: 0; curs
 .hero-grid {
   position: absolute;
   inset: -80px -60px;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 26px;
+  overflow: hidden;
   transform: rotate(-5deg);
   opacity: 0.45;
   pointer-events: none;
+}
+
+.hero-track {
+  display: flex;
+  width: max-content;
+  animation: hero-pan 48s linear infinite;
+}
+
+.hero-track.is-paused { animation-play-state: paused; }
+
+.hero-set {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 26px;
+  width: max(1120px, calc(100vw + 120px));
+  box-sizing: content-box;
+  padding-right: 26px;
+  flex: none;
+}
+
+@keyframes hero-pan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 .hero-phone {
@@ -758,6 +779,91 @@ h2.big {
 }
 
 body.lightbox-open { overflow: hidden; }
+
+/* ---------- Motion ---------- */
+
+.motion .trusted-section:not(.is-in) h2.big,
+.motion .social-section:not(.is-in) h2.big,
+.motion .social-section:not(.is-in) .tags,
+.motion .social-section:not(.is-in) .social-copy,
+.motion .work-section:not(.is-in) .work-head,
+.motion .about-section:not(.is-in) .about-photo,
+.motion .about-section:not(.is-in) h2.big,
+.motion .about-section:not(.is-in) .about-copy,
+.motion .contact-section:not(.is-in) h2.big,
+.motion .contact-section:not(.is-in) .contact-kicker,
+.motion .contact-section:not(.is-in) .pill,
+.motion .stats:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.motion .trusted-section h2.big,
+.motion .social-section h2.big,
+.motion .social-section .tags,
+.motion .social-section .social-copy,
+.motion .work-section .work-head,
+.motion .about-section .about-photo,
+.motion .about-section h2.big,
+.motion .about-section .about-copy,
+.motion .contact-section h2.big,
+.motion .contact-section .contact-kicker,
+.motion .contact-section .pill,
+.motion .stats {
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.motion .social-section.is-in .tags,
+.motion .about-section.is-in .about-copy,
+.motion .contact-section.is-in .contact-kicker { transition-delay: 0.08s; }
+
+.motion .social-section.is-in .social-copy,
+.motion .about-section.is-in .about-copy + .about-copy,
+.motion .contact-section.is-in .pill { transition-delay: 0.14s; }
+
+.motion .contact-section.is-in .pill:nth-child(2) { transition-delay: 0.22s; }
+
+.motion .social-section:not(.is-in) .social-phones { opacity: 0; }
+
+.motion .social-section .social-phones { transition: opacity 0.6s ease 0.12s; }
+
+.motion .trusted:not(.is-in) > div {
+  opacity: 0;
+  transform: scale(0.55);
+}
+
+.motion .trusted.is-in > div {
+  animation: badge-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.motion .trusted.is-in > div:nth-child(1) { animation-delay: 0.04s; }
+.motion .trusted.is-in > div:nth-child(2) { animation-delay: 0.1s; }
+.motion .trusted.is-in > div:nth-child(3) { animation-delay: 0.16s; }
+.motion .trusted.is-in > div:nth-child(4) { animation-delay: 0.22s; }
+.motion .trusted.is-in > div:nth-child(5) { animation-delay: 0.28s; }
+.motion .trusted.is-in > div:nth-child(6) { animation-delay: 0.34s; }
+.motion .trusted.is-in > div:nth-child(7) { animation-delay: 0.4s; }
+
+.motion .work-card {
+  transition: opacity 0.5s ease, transform 0.55s ease;
+}
+
+.motion .work-card:not(.is-in) {
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+.motion .work-card.is-in:nth-child(5n + 2) { transition-delay: 0.07s; }
+.motion .work-card.is-in:nth-child(5n + 3) { transition-delay: 0.14s; }
+.motion .work-card.is-in:nth-child(5n + 4) { transition-delay: 0.21s; }
+.motion .work-card.is-in:nth-child(5n + 5) { transition-delay: 0.28s; }
+.motion .work-card.is-in.is-settled { transition-delay: 0s; }
+
+@keyframes badge-pop {
+  0% { opacity: 0; transform: scale(0.55); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
 
 /* ---------- Responsive (from mockup) ---------- */
 

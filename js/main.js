@@ -108,3 +108,98 @@
     if (event.key === "ArrowRight" && index < playlist.length - 1) { index += 1; render(); }
   });
 })();
+
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return;
+
+  document.documentElement.classList.add("motion");
+
+  const track = document.querySelector(".hero-track");
+  const hero = document.querySelector(".hero");
+  if (track && hero) {
+    const heroWatch = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        track.classList.toggle("is-paused", !entry.isIntersecting);
+      });
+    });
+    heroWatch.observe(hero);
+  }
+
+  const stats = Array.from(document.querySelectorAll(".stat-num"));
+  const originals = new Map(stats.map((el) => [el, el.textContent.trim()]));
+  const parseStat = (text) => {
+    const match = text.match(/^(\d+)(.*)$/);
+    if (!match) return null;
+    return { value: Number(match[1]), suffix: match[2], original: text };
+  };
+
+  const countUp = (el) => {
+    const spec = parseStat(originals.get(el));
+    if (!spec) return;
+    cancelAnimationFrame(el._statFrame || 0);
+    const duration = 1100;
+    const start = performance.now();
+    el.setAttribute("aria-label", spec.original);
+    el.textContent = `0${spec.suffix}`;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      if (t < 1) {
+        el.textContent = `${Math.round(spec.value * eased)}${spec.suffix}`;
+        el._statFrame = requestAnimationFrame(tick);
+      } else {
+        el.textContent = spec.original;
+        el._statFrame = 0;
+      }
+    };
+    el._statFrame = requestAnimationFrame(tick);
+  };
+
+  let statsPlayed = false;
+  const playStats = () => {
+    if (statsPlayed) return;
+    statsPlayed = true;
+    stats.forEach(countUp);
+  };
+  const resetStats = () => {
+    statsPlayed = false;
+    stats.forEach((el) => {
+      cancelAnimationFrame(el._statFrame || 0);
+      el.textContent = originals.get(el);
+    });
+  };
+
+  const revealTargets = document.querySelectorAll(
+    ".trusted-section, .trusted, .social-section, .work-section, .about-section, .contact-section, .stats, .work-card"
+  );
+
+  revealTargets.forEach((target) => {
+    if (!target.classList.contains("work-card")) return;
+    target.addEventListener("transitionend", (event) => {
+      if (event.target === target && event.propertyName === "transform") {
+        target.classList.add("is-settled");
+      }
+    });
+  });
+
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      if (entry.target.classList.contains("stats")) playStats();
+    });
+  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
+
+  revealTargets.forEach((target) => seen.observe(target));
+
+  const statBlock = document.querySelector(".stats");
+  if (statBlock) {
+    const statLeave = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) resetStats();
+      });
+    });
+    statLeave.observe(statBlock);
+  }
+})();
